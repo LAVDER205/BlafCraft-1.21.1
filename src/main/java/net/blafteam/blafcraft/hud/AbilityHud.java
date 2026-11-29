@@ -1,6 +1,7 @@
 package net.blafteam.blafcraft.hud;
 
 import net.blafteam.blafcraft.BlafCraft;
+import net.blafteam.blafcraft.feature.lavder.LavderClient;
 import net.blafteam.blafcraft.character.CharacterHudPayload;
 import net.blafteam.blafcraft.character.CharacterKit;
 import net.blafteam.blafcraft.effect.ModEffects;
@@ -32,6 +33,8 @@ public final class AbilityHud {
     public static void handle(CharacterHudPayload payload, IPayloadContext context) {
         context.enqueueWork(() -> kit = CharacterKit.byId(payload.kitId()).orElse(CharacterKit.NONE));
     }
+
+    public static boolean isLavder() { return kit == CharacterKit.LAVDER; }
 
     public static boolean isFrigby() {
         return kit == CharacterKit.FRIGBY;
@@ -69,6 +72,7 @@ public final class AbilityHud {
 
     private static String status(Minecraft mc, ActionType action) {
         // По умолчанию показываем общий таймер. Особые состояния остаются в модуле персонажа.
+        if (kit == CharacterKit.LAVDER) return LavderClient.activeStatus();
         if (kit == CharacterKit.FRYNOTE) return FrynoteClientHud.status(action);
         if (action == ActionType.CREATION_STEP) {
             return mc.player.hasEffect(ModEffects.CREATION_STEP_EFFECT) ? "вкл." : "выкл.";

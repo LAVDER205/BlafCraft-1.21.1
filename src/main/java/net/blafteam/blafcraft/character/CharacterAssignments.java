@@ -5,6 +5,7 @@ import net.blafteam.blafcraft.BlafCraft;
 import net.blafteam.blafcraft.component.ModAttachments;
 import net.blafteam.blafcraft.feature.frigby.FrigbyActivity;
 import net.blafteam.blafcraft.feature.frigby.RelicCharge;
+import net.blafteam.blafcraft.feature.lavder.LavderController;
 import net.blafteam.blafcraft.social.SocialData;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
@@ -42,6 +43,7 @@ public class CharacterAssignments {
         PacketDistributor.sendToPlayer(player, new CharacterHudPayload(kit.id()));
         FrigbyActivity.syncLoadout(player);
         RelicCharge.sync(player);
+        if (kit == CharacterKit.LAVDER || player.hasData(ModAttachments.LAVDER.get())) LavderController.sync(player);
     }
 
     @SubscribeEvent

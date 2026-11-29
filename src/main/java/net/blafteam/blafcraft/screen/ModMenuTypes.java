@@ -1,6 +1,7 @@
 package net.blafteam.blafcraft.screen;
 
 import net.blafteam.blafcraft.BlafCraft;
+import net.blafteam.blafcraft.feature.lavder.AlchemyMenu;
 import net.blafteam.blafcraft.screen.custom.RealizerMenu;
 import net.blafteam.blafcraft.screen.custom.RuneMenu;
 import net.minecraft.core.registries.Registries;
@@ -15,6 +16,9 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 public class ModMenuTypes {
     public static final DeferredRegister<MenuType<?>> MENUS =
             DeferredRegister.create(Registries.MENU, BlafCraft.MODID);
+
+    public static final DeferredHolder<MenuType<?>, MenuType<AlchemyMenu>> ALCHEMY_MENU =
+            registerMenuType("alchemy_menu", AlchemyMenu::new);
 
     public static final DeferredHolder<MenuType<?>, MenuType<RealizerMenu>> REALIZER_MENU =
             registerMenuType("realizer_menu", RealizerMenu::new);
