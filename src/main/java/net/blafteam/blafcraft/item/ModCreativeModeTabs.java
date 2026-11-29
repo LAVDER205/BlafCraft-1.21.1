@@ -1,6 +1,8 @@
 package net.blafteam.blafcraft.item;
 
 import net.blafteam.blafcraft.BlafCraft;
+import net.blafteam.blafcraft.feature.lavder.GardenRegistry;
+import net.blafteam.blafcraft.feature.lavder.AlchemyGuide;
 import net.blafteam.blafcraft.block.ModBlocks;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -20,6 +22,13 @@ public class ModCreativeModeTabs {
             () -> CreativeModeTab.builder().icon(() -> new ItemStack(ModItems.BISMUTH.get()))
                     .title(Component.translatable("creativetab.blafcraft.blafcraft_items"))
                     .displayItems((itemDisplayParameters, output) -> {
+                        output.accept(AlchemyGuide.create());
+                        GardenRegistry.SEEDS.values().forEach(output::accept);
+                        output.accept(GardenRegistry.ALCHEMICAL_SLIME);
+                        output.accept(GardenRegistry.VENOM_EXTRACT);
+                        output.accept(GardenRegistry.VITAL_SAP);
+                        output.accept(GardenRegistry.FIBER);
+                        output.accept(GardenRegistry.AQUATIC_EXTRACT);
                         output.accept(ModItems.BISMUTH);
                         output.accept(ModItems.RAW_BISMUTH);
                         output.accept(ModItems.CHISEL);

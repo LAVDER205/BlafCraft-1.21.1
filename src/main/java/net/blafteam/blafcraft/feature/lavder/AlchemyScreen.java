@@ -94,8 +94,8 @@ public final class AlchemyScreen extends AbstractContainerScreen<AlchemyMenu> {
             graphics.drawString(font, "Реагенты", 12, 34, 0xFFFFFF, false);
             graphics.drawString(font, "Нарост", 140, 34, 0xFFFFFF, false);
             graphics.drawString(font, "Порошок", 188, 34, 0xFFFFFF, false);
-            graphics.drawString(font, "Основа: " + menu.baseSupplySeconds() + "с", 12, 64, 0xC9D3DE, false);
-            graphics.drawString(font, "Реагент: " + menu.randomSupplySeconds() + "с", 12, 74, 0xC9D3DE, false);
+            graphics.drawString(font, "Старые запасы", 12, 64, 0xC9D3DE, false);
+            graphics.drawString(font, "Новое сырьё — в саду", 12, 74, 0xC9D3DE, false);
             graphics.drawString(font, menu.status(), 12, 98, 0xC9D3DE, false);
         } else {
             graphics.drawString(font, menu.tab() == 1 ? "1–8 стрел" : menu.tab() == 2 ? "Предмет" : "Корпус", 20, 54, 0xFFFFFF, false);

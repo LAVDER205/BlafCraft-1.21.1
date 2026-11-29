@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "values": [
+    "blafcraft:crimson_crop",
+    "blafcraft:ember_crop",
+    "blafcraft:slime_crop",
+    "blafcraft:venom_crop",
+    "blafcraft:silver_crop",
+    "blafcraft:aquatic_crop"
+  ]
+}

@@ -92,20 +92,18 @@ public final class AlchemySupplyGameTests {
         var player = new FakePlayer(helper.getLevel(), new GameProfile(UUID.randomUUID(), "SupplyTest"));
         player.setData(ModAttachments.CHARACTER_ID.get(), "lavder");
         var state = AlchemyLaboratory.data(player);
-        for (int i = 0; i < LavderBalance.BASE_SUPPLY_TICKS; i++) AlchemySupplies.tick(player, state);
-        helper.assertValueEqual(state.supplies.getStackInSlot(0).getCount(), 1, "wart accumulated without ingredients");
-        helper.assertValueEqual(state.supplies.getStackInSlot(1).getCount(), 1, "fuel accumulated without ingredients");
-        for (int i = 0; i < 20 * LavderBalance.RANDOM_SUPPLY_TICKS; i++) AlchemySupplies.tick(player, state);
-        helper.assertValueEqual(state.supplies.getStackInSlot(0).getCount(), 8, "wart storage cap");
-        helper.assertValueEqual(state.supplies.getStackInSlot(1).getCount(), 8, "fuel storage cap");
-        helper.assertValueEqual(AlchemySupplies.randomCount(state), 12, "random reagents storage cap");
+        state.supplies.setStackInSlot(0, new ItemStack(Items.NETHER_WART, 3));
+        for (int i = 0; i < 2000; i++) {
+            AlchemyLaboratory.tick(new net.neoforged.neoforge.event.tick.PlayerTickEvent.Post(player));
+        }
+        helper.assertValueEqual(state.supplies.getStackInSlot(0).getCount(), 3, "legacy supplies do not accumulate");
+        helper.assertTrue(state.supplies.getStackInSlot(1).isEmpty(), "no free fuel");
         var restored = new LavderData();
         restored.deserializeNBT(helper.getLevel().registryAccess(), state.serializeNBT(helper.getLevel().registryAccess()));
-        helper.assertValueEqual(AlchemySupplies.randomCount(restored), 12, "reagent storage survives save");
-        helper.assertValueEqual(restored.supplies.getStackInSlot(0).getCount(), 8, "base storage survives save");
+        helper.assertValueEqual(restored.supplies.getStackInSlot(0).getCount(), 3, "legacy supplies survive save");
         var recipe = AlchemySupplies.RECIPES.getFirst();
         helper.assertFalse(AlchemySupplies.synthesize(player, recipe), "no free synthesis");
-        player.getInventory().add(new ItemStack(Items.SLIME_BALL));
+        player.getInventory().add(new ItemStack(GardenRegistry.VITAL_SAP.get(), 3));
         player.getInventory().add(new ItemStack(Items.SUGAR));
         player.getInventory().add(new ItemStack(Items.LAPIS_LAZULI));
         helper.assertTrue(AlchemySupplies.synthesize(player, recipe), "ghast tear from overworld materials");

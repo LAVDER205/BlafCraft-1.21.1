@@ -24,7 +24,7 @@ public final class AlchemyMenu extends AbstractContainerMenu {
     private final ContainerData data;
 
     public AlchemyMenu(int id, Inventory playerInventory, FriendlyByteBuf buffer) {
-        this(id, playerInventory, new ItemStackHandler(8), new ItemStackHandler(12), new SimpleContainerData(7));
+        this(id, playerInventory, new ItemStackHandler(8), new ItemStackHandler(12), new SimpleContainerData(5));
     }
 
     public AlchemyMenu(int id, Inventory playerInventory, LavderData state) {
@@ -39,8 +39,7 @@ public final class AlchemyMenu extends AbstractContainerMenu {
                     case 2 -> state.fuel;
                     case 3 -> status;
                     case 4 -> synthesis;
-                    case 5 -> (LavderBalance.BASE_SUPPLY_TICKS - state.baseSupplyTicks + 19) / 20;
-                    default -> (LavderBalance.RANDOM_SUPPLY_TICKS - state.randomSupplyTicks + 19) / 20;
+                    default -> 0;
                 };
             }
             public void set(int index, int value) {
@@ -51,7 +50,7 @@ public final class AlchemyMenu extends AbstractContainerMenu {
                     default -> {}
                 }
             }
-            public int getCount() { return 7; }
+            public int getCount() { return 5; }
         });
     }
 
@@ -115,8 +114,6 @@ public final class AlchemyMenu extends AbstractContainerMenu {
     public int remaining() { return data.get(1); }
     public int fuel() { return data.get(2); }
     public int synthesisIndex() { return data.get(4); }
-    public int baseSupplySeconds() { return data.get(5); }
-    public int randomSupplySeconds() { return data.get(6); }
 
     public String status() {
         return switch (data.get(3)) {

@@ -10,8 +10,6 @@ import net.neoforged.neoforge.items.ItemStackHandler;
 public final class LavderData implements INBTSerializable<CompoundTag> {
     public final ItemStackHandler inventory = new ItemStackHandler(8);
     public final ItemStackHandler supplies = new ItemStackHandler(12);
-    public int baseSupplyTicks;
-    public int randomSupplyTicks;
     public int brewRemaining;
     public int fuel;
     public StimKind stimulant;
@@ -30,8 +28,6 @@ public final class LavderData implements INBTSerializable<CompoundTag> {
         var tag = new CompoundTag();
         tag.put("Inventory", inventory.serializeNBT(registries));
         tag.put("Supplies", supplies.serializeNBT(registries));
-        tag.putInt("BaseSupplyTicks", baseSupplyTicks);
-        tag.putInt("RandomSupplyTicks", randomSupplyTicks);
         tag.putInt("Brew", brewRemaining);
         tag.putInt("Fuel", fuel);
         if (previousEffect != null) tag.put("PreviousEffect", previousEffect.save());
@@ -48,8 +44,6 @@ public final class LavderData implements INBTSerializable<CompoundTag> {
     public void deserializeNBT(HolderLookup.Provider registries, CompoundTag tag) {
         inventory.deserializeNBT(registries, tag.getCompound("Inventory"));
         if (tag.contains("Supplies")) supplies.deserializeNBT(registries, tag.getCompound("Supplies"));
-        baseSupplyTicks = Math.clamp(tag.getInt("BaseSupplyTicks"), 0, LavderBalance.BASE_SUPPLY_TICKS - 1);
-        randomSupplyTicks = Math.clamp(tag.getInt("RandomSupplyTicks"), 0, LavderBalance.RANDOM_SUPPLY_TICKS - 1);
         brewRemaining = Math.clamp(tag.getInt("Brew"), 0, LavderBalance.BREW_TICKS);
         fuel = Math.clamp(tag.getInt("Fuel"), 0, LavderBalance.BREWS_PER_FUEL);
         try {
