@@ -6,6 +6,8 @@ import net.blafteam.blafcraft.block.entity.renderer.RealizerBlockEntityRenderer;
 import net.blafteam.blafcraft.component.ModAttachments;
 import net.blafteam.blafcraft.component.ModDataComponents;
 import net.blafteam.blafcraft.effect.ModEffects;
+import net.blafteam.blafcraft.feature.lavder.AlchemyScreen;
+import net.blafteam.blafcraft.feature.lavder.Coating;
 import net.blafteam.blafcraft.feature.frigby.RelicRecipe;
 import net.blafteam.blafcraft.entity.ModEntities;
 import net.blafteam.blafcraft.entity.client.ChairRenderer;
@@ -58,6 +60,7 @@ public class BlafCraft {
         NeoForge.EVENT_BUS.register(this);
 
         ModCreativeModeTabs.register(modEventBus);
+        Coating.register();
         ModDataComponents.register(modEventBus);
 
         ModItems.register(modEventBus);
@@ -77,6 +80,7 @@ public class BlafCraft {
         ModMenuTypes.register(modEventBus);
 
         ModAttachments.ATTACHMENT_TYPES.register(modEventBus);
+        net.blafteam.blafcraft.feature.lavder.AlchemyGuideRecipe.register();
         RelicRecipe.SERIALIZERS.register(modEventBus);
 
         // Register the item to a creative tab
@@ -136,6 +140,7 @@ public class BlafCraft {
         public static void RegisterScreens(RegisterMenuScreensEvent event) {
             event.register(ModMenuTypes.REALIZER_MENU.get(), RealizerScreen::new);
             event.register(ModMenuTypes.RUNE_ACTION_MENU.get(), RuneScreen::new);
+            event.register(ModMenuTypes.ALCHEMY_MENU.get(), AlchemyScreen::new);
         }
     }
 }

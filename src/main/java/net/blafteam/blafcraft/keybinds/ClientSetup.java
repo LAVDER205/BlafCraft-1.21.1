@@ -1,6 +1,7 @@
 package net.blafteam.blafcraft.keybinds;
 
 import net.blafteam.blafcraft.BlafCraft;
+import net.blafteam.blafcraft.feature.lavder.CharacterMenuPayload;
 import net.blafteam.blafcraft.duel.DuelShortcutPayload;
 import net.blafteam.blafcraft.friend_system.FriendUpdatePacket;
 import net.blafteam.blafcraft.feature.frigby.ConstructionAim;
@@ -81,9 +82,10 @@ public class ClientSetup {
         boolean inWorld = mc.player != null && mc.level != null && mc.getConnection() != null
                 && mc.screen == null && !mc.isPaused() && mc.isWindowActive() && mc.player.isAlive();
         while (LOADOUT_KEY.consumeClick()) {
-            if (inWorld && AbilityHud.isFrigby()) {
+            if (inWorld && (AbilityHud.isFrigby() || AbilityHud.isLavder())) {
                 aiming = null;
-                mc.setScreen(new FrigbyLoadoutScreen());
+                if (AbilityHud.isFrigby()) mc.setScreen(new FrigbyLoadoutScreen());
+                else PacketDistributor.sendToServer(new CharacterMenuPayload());
                 inWorld = false;
             }
         }

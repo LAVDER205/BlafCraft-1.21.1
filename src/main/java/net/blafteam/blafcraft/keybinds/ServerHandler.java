@@ -9,6 +9,7 @@ import net.blafteam.blafcraft.feature.frigby.FrigbyConstructions;
 import net.blafteam.blafcraft.feature.frigby.ExperiencePoints;
 import net.blafteam.blafcraft.feature.frigby.FrigbyController;
 import net.blafteam.blafcraft.feature.frigby.KingCall;
+import net.blafteam.blafcraft.feature.lavder.LavderController;
 import net.blafteam.blafcraft.feature.frynote.FrynoteController;
 import net.blafteam.blafcraft.effect.ModEffects;
 import net.blafteam.blafcraft.mana.ManaManager;
@@ -50,6 +51,11 @@ public class ServerHandler {
             // Заряды и якорь имеют собственное состояние. Их правила находятся в модуле персонажа.
             if (FrynoteController.isFrynote(player) && FrynoteController.handles(action)) {
                 FrynoteController.cast(player, action);
+                return;
+            }
+
+            if (action == ActionType.OVERDOSE_ABILITY) {
+                LavderController.cast(player);
                 return;
             }
 
