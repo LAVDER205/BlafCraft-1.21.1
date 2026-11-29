@@ -76,7 +76,8 @@ public final class LavderController {
                 player.removeEffect(MobEffects.ABSORPTION);
                 yield player.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, 10 * 20, 1));
             }
-            case RESISTANCE -> player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 2 * 20, 3));
+            case RESISTANCE -> player.addEffect(new MobEffectInstance(ModEffects.IMMORTAL_EFFECT, 20));
+            // Односекундная защита усиливает сопротивление IV, уже действующее от стимулятора.
         };
         if (!performed) return;
         data.stimulantTicks -= LavderBalance.ACTIVE_COST;

@@ -56,6 +56,7 @@ public final class AlchemyLaboratory {
     public static void tick(PlayerTickEvent.Post event) {
         if (!(event.getEntity() instanceof ServerPlayer player) || !player.isAlive() || !isLavder(player)) return;
         var state = data(player);
+        if (!player.isSpectator()) AlchemySupplies.tick(player, state);
         if (state.brewRemaining <= 0 || --state.brewRemaining > 0) return;
         ItemStack reagent = state.inventory.getStackInSlot(3);
         boolean changed = false;
@@ -90,6 +91,12 @@ public final class AlchemyLaboratory {
                 state.inventory.setStackInSlot(slot, ItemStack.EMPTY);
             }
         }
+        for (int slot = 0; slot < state.supplies.getSlots(); slot++) {
+            ItemStack stack = state.supplies.getStackInSlot(slot);
+            if (!stack.isEmpty()) event.getDrops().add(new ItemEntity(player.level(), player.getX(), player.getY(), player.getZ(), stack.copy()));
+            state.supplies.setStackInSlot(slot, ItemStack.EMPTY);
+        }
+        state.baseSupplyTicks = state.randomSupplyTicks = 0;
         state.brewRemaining = state.fuel = 0;
     }
 }

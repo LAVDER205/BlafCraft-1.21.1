@@ -47,7 +47,7 @@ public class StimulatorItem extends Item {
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> lines, TooltipFlag flag) {
         StimKind kind = StimKind.fromItem(stack);
         lines.add(Component.literal(kind == null ? "Заряжается зельем в лаборатории Лавдера" :
-                kind.label + " · " + (kind.amplifier + 1) + " уровень · 40 секунд"));
-        if (kind != null) lines.add(Component.literal("Активное действие сокращает усиление на 8 секунд"));
+                kind.label + " · " + (kind.amplifier + 1) + " уровень · " + (net.blafteam.blafcraft.feature.lavder.LavderBalance.STIM_DURATION / 20) + " секунд"));
+        if (kind != null) lines.add(Component.literal("Активное действие сокращает усиление на " + (net.blafteam.blafcraft.feature.lavder.LavderBalance.ACTIVE_COST / 20) + " секунд"));
     }
 }

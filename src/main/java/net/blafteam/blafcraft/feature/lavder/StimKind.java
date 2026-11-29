@@ -11,8 +11,8 @@ public enum StimKind {
     SPEED("Скорость", "Таран", MobEffects.MOVEMENT_SPEED, 4),
     STRENGTH("Сила", "Сокрушающий удар", MobEffects.DAMAGE_BOOST, 4),
     JUMP("Прыжок", "Мощный скачок", MobEffects.JUMP, 5),
-    REGENERATION("Регенерация", "Запас жизненных сил", MobEffects.REGENERATION, 2),
-    RESISTANCE("Защита", "Несокрушимость", MobEffects.DAMAGE_RESISTANCE, 2);
+    REGENERATION("Регенерация", "Запас жизненных сил", MobEffects.REGENERATION, 3),
+    RESISTANCE("Защита", "Несокрушимость", MobEffects.DAMAGE_RESISTANCE, 3);
 
     public final String label;
     public final String activeName;
