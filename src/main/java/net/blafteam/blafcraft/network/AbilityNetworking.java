@@ -1,6 +1,9 @@
 package net.blafteam.blafcraft.network;
 
 import net.blafteam.blafcraft.BlafCraft;
+import net.blafteam.blafcraft.feature.lavder.CharacterMenuPayload;
+import net.blafteam.blafcraft.feature.lavder.LavderHudPayload;
+import net.blafteam.blafcraft.feature.lavder.LavderClient;
 import net.blafteam.blafcraft.character.CharacterHudPayload;
 import net.blafteam.blafcraft.hud.AbilityHud;
 import net.blafteam.blafcraft.feature.frigby.FrigbyLoadoutClient;
@@ -26,6 +29,9 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 public class AbilityNetworking {
     @SubscribeEvent
     public static void register(RegisterPayloadHandlersEvent event) {
+        event.registrar("1").playToServer(CharacterMenuPayload.TYPE, CharacterMenuPayload.STREAM_CODEC, CharacterMenuPayload::handle);
+        event.registrar("1").playToClient(LavderHudPayload.TYPE, LavderHudPayload.STREAM_CODEC,
+                (payload, context) -> LavderClient.handle(payload, context));
         event.registrar("2").playBidirectional(FrigbyLoadoutPayload.TYPE, FrigbyLoadoutPayload.STREAM_CODEC,
                 (payload, context) -> {
                     if (context.flow().isClientbound()) FrigbyLoadoutClient.handle(payload, context);

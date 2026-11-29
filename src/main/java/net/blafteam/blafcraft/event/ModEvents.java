@@ -10,7 +10,6 @@ import net.blafteam.blafcraft.item.custom.HammerItem;
 import net.blafteam.blafcraft.potion.ModPotions;
 import net.blafteam.blafcraft.sound.LoopingSoundPayload;
 import net.blafteam.blafcraft.sound.ModSounds;
-import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
@@ -42,7 +41,6 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.sound.PlaySoundEvent;
 import net.neoforged.neoforge.common.EffectCure;
 import net.neoforged.neoforge.common.EffectCures;
 import net.neoforged.neoforge.event.brewing.RegisterBrewingRecipesEvent;
@@ -113,8 +111,8 @@ public class ModEvents {
                                               Holder <Potion> strong_p,
                                               Holder <Potion> long_p) {
         builder.addMix(Potions.AWKWARD, item, normal_p);
-        builder.addMix(ModPotions.FIERY_TOUCH_POTION, Items.GLOWSTONE_DUST, strong_p);
-        builder.addMix(ModPotions.FIERY_TOUCH_POTION, Items.REDSTONE, long_p);
+        builder.addMix(normal_p, Items.GLOWSTONE_DUST, strong_p);
+        builder.addMix(normal_p, Items.REDSTONE, long_p);
     }
 
     // --------------------------------SCULK SWORD LOGIC -------------------------------
@@ -209,72 +207,6 @@ public class ModEvents {
     }
 
     // -------------------------------- OVERDOSE & POTION SICKNESS LOGIC -------------------------------
-
-    private static final ResourceLocation OVERDOSE_ID =
-            ResourceLocation.fromNamespaceAndPath("blafcraft", "overdose");
-
-    private static final ResourceLocation POTION_SICKNESS_ID =
-            ResourceLocation.fromNamespaceAndPath("blafcraft", "potion_sickness");
-
-    @SubscribeEvent
-    public static void onOverdoseEffectExpired(MobEffectEvent.Expired event) {
-        assert event.getEffectInstance() != null;
-        Holder<MobEffect> holder = event.getEffectInstance().getEffect();
-        LivingEntity livingEntity = event.getEntity();
-        if (holder.getKey() != null && holder.getKey().location().equals(OVERDOSE_ID)) {
-            livingEntity.addEffect(new MobEffectInstance(ModEffects.POTION_SICKNESS_EFFECT, 3600, 0, true, true, true));
-            if (livingEntity instanceof ServerPlayer player) {
-                PacketDistributor.sendToPlayer(player, new LoopingSoundPayload(ModSounds.OVERDOSE.get(), 1.4f, 1.0f, false));
-            }
-        }
-    }
-
-    @SubscribeEvent
-    public static void onOverdoseEffectRemove(MobEffectEvent.Remove event) {
-        Holder<MobEffect> holder = event.getEffect();
-        if (holder.getKey() != null && holder.getKey().location().equals(OVERDOSE_ID)) {
-            if (event.getEntity() instanceof ServerPlayer player) {
-                PacketDistributor.sendToPlayer(player, new LoopingSoundPayload(ModSounds.OVERDOSE.get(), 1.4f, 1.0f, false));
-            }
-        }
-    }
-
-    @SubscribeEvent
-    public static void onPotionSicknessDamaged(LivingDamageEvent.Pre event) {
-        LivingEntity livingEntity = event.getEntity();
-        if (livingEntity.hasEffect(ModEffects.POTION_SICKNESS_EFFECT)) {
-            float currentDamage = event.getNewDamage();
-            event.setNewDamage(currentDamage * 1.5f);
-        }
-    }
-
-    @SubscribeEvent
-    public static void onPotionSicknessRemovedWithMilk(MobEffectEvent.Remove event) {
-        Holder<MobEffect> holder = event.getEffect();
-        if (holder.getKey() != null && holder.getKey().location().equals(POTION_SICKNESS_ID)) {
-            assert event.getCure() != null;
-            EffectCure effectCure = event.getCure();
-            if (effectCure != null && effectCure.equals(EffectCures.MILK)) {
-                event.setCanceled(true);
-            }
-        }
-    }
-
-    // -------------------------------- LAVDER PASSIVE LOGIC -------------------------------
-    @SubscribeEvent
-    public static void use(PlayerInteractEvent.RightClickItem event) {
-        ItemStack stack = event.getItemStack();
-        Player player = event.getEntity();
-        if (stack.is(Items.POTION) && player.getMainHandItem().getItem() != ModItems.STIMULATOR.get() && event.getEntity().getName().getString().equals("Dev")) {
-            PotionContents contents = stack.getOrDefault(DataComponents.POTION_CONTENTS, PotionContents.EMPTY);
-
-            for (MobEffectInstance effect : contents.getAllEffects()) {
-                event.getEntity().addEffect(new MobEffectInstance(effect));
-            }
-
-            player.setItemInHand(event.getHand(), new ItemStack(Items.GLASS_BOTTLE));
-        }
-    }
 
     // -------------------------------- FIERY TOUCH LOGIC -------------------------------
     @SubscribeEvent
@@ -388,58 +320,6 @@ public class ModEvents {
                 event.getEntity().addEffect(new MobEffectInstance(ModEffects.SCULK_INFECTION_EFFECT, -1, 0, false, false, false));
             }
         }
-    }
-
-    @SubscribeEvent
-    public static void onSoundPlayed(PlaySoundEvent event) {
-        if (event.getSound() != null) {
-            if (event.getSound().getSource() != SoundSource.HOSTILE
-                    && event.getSound().getSource() != SoundSource.NEUTRAL
-                    && event.getSound().getSource() != SoundSource.PLAYERS) {
-                return;
-            }
-
-            Entity source = findEntityAtSoundPosition(event.getSound());
-            if (!(source instanceof LivingEntity living)) return;
-
-            ServerLevel level = (ServerLevel) living.level();
-            double radius = 50.0;
-            Vec3 pos = living.position();
-            AABB area = new AABB(pos.subtract(radius, radius, radius), pos.add(radius, radius, radius));
-
-            List<ServerPlayer> affectedPlayers = level.getEntitiesOfClass(ServerPlayer.class, area,
-                    p -> p.hasEffect(ModEffects.SCULK_INFECTION_EFFECT) && !p.equals(living));
-
-            for (ServerPlayer player : affectedPlayers) {
-                if (!HighlightManager.isHighlighted(player, living)) {
-                    HighlightManager.highlight(player, living, 1.0f, 1.0f, 1.0f);
-                    HighlightManager.scheduleUnhighlightWithUpdate(player, living, 20);
-                }
-            }
-        }
-    }
-
-    private static Entity findEntityAtSoundPosition(SoundInstance sound) {
-        MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
-        if (server == null) return null;
-
-        double x = sound.getX();
-        double y = sound.getY();
-        double z = sound.getZ();
-
-        // Ищем во всех загруженных мирах
-        for (ServerLevel level : server.getAllLevels()) {
-            // Получаем всех сущностей в маленьком кубике вокруг звука
-            List<Entity> candidates = level.getEntitiesOfClass(Entity.class,
-                    new AABB(x - 0.5, y - 0.5, z - 0.5, x + 0.5, y + 0.5, z + 0.5));
-            for (Entity e : candidates) {
-                // Точная проверка (расстояние меньше 0.1 блока)
-                if (e.position().distanceToSqr(x, y, z) < 0.01) {
-                    return e;
-                }
-            }
-        }
-        return null;
     }
 
     @SubscribeEvent

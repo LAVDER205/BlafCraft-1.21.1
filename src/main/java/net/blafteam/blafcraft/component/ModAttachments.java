@@ -5,6 +5,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.core.UUIDUtil;
 import net.blafteam.blafcraft.mana.ManaData;
 import net.blafteam.blafcraft.feature.frynote.FrynoteData;
+import net.blafteam.blafcraft.feature.lavder.LavderData;
 import net.blafteam.blafcraft.feature.frigby.FrigbyLoadout;
 import net.blafteam.blafcraft.feature.frigby.FrigbyActivity.QueuedLoadout;
 import java.util.Objects;
@@ -46,6 +47,9 @@ public class ModAttachments {
             ATTACHMENT_TYPES.register("frigby_queued_loadout",
                     () -> AttachmentType.builder(() -> new QueuedLoadout(FrigbyLoadout.DEFAULT, 0))
                             .serialize(QueuedLoadout.CODEC, queue -> queue.readyAt() > 0).copyOnDeath().build());
+
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<LavderData>> LAVDER =
+            ATTACHMENT_TYPES.register("lavder", () -> AttachmentType.serializable(LavderData::new).copyOnDeath().build());
 
     // Пустая строка означает старого игрока без явного назначения. "none" отключает набор.
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<String>> CHARACTER_ID =
