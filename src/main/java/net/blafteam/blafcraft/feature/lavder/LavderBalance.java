@@ -20,9 +20,10 @@ public final class LavderBalance {
     public static final int COATING_TICKS = 3 * 20;
 
     public static final int MAX_POTION_TICKS = 20 * 60 * 60;
-    public static final int GARDEN_FIRST_TICKS = 3 * 60 * 20;
-    public static final int GARDEN_SECOND_TICKS = 2 * 60 * 20;
-    public static final int GARDEN_YIELD = 3;
+    public static final int BASE_SUPPLY_TICKS = 30 * 20;
+    public static final int BASE_SUPPLY_CAPACITY = 8;
+    public static final int RANDOM_SUPPLY_TICKS = 60 * 20;
+    public static final int RANDOM_SUPPLY_CAPACITY = 3;
 
     private LavderBalance() {}
 }

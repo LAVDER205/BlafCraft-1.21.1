@@ -92,23 +92,60 @@ public final class AlchemySupplyGameTests {
         var player = new FakePlayer(helper.getLevel(), new GameProfile(UUID.randomUUID(), "SupplyTest"));
         player.setData(ModAttachments.CHARACTER_ID.get(), "lavder");
         var state = AlchemyLaboratory.data(player);
-        state.supplies.setStackInSlot(0, new ItemStack(Items.NETHER_WART, 3));
-        for (int i = 0; i < 2000; i++) {
-            AlchemyLaboratory.tick(new net.neoforged.neoforge.event.tick.PlayerTickEvent.Post(player));
-        }
-        helper.assertValueEqual(state.supplies.getStackInSlot(0).getCount(), 3, "legacy supplies do not accumulate");
-        helper.assertTrue(state.supplies.getStackInSlot(1).isEmpty(), "no free fuel");
+        for (int i = 0; i < LavderBalance.BASE_SUPPLY_TICKS; i++) AlchemySupplies.tick(player, state);
+        helper.assertValueEqual(state.supplies.getStackInSlot(0).getCount(), 1, "wart accumulated without ingredients");
+        helper.assertValueEqual(state.supplies.getStackInSlot(1).getCount(), 1, "fuel accumulated without ingredients");
+        for (int i = 0; i < 20 * LavderBalance.RANDOM_SUPPLY_TICKS; i++) AlchemySupplies.tick(player, state);
+        helper.assertValueEqual(state.supplies.getStackInSlot(0).getCount(), 8, "wart storage cap");
+        helper.assertValueEqual(state.supplies.getStackInSlot(1).getCount(), 8, "fuel storage cap");
+        helper.assertValueEqual(AlchemySupplies.randomCount(state), 3, "random reagents storage cap");
         var restored = new LavderData();
         restored.deserializeNBT(helper.getLevel().registryAccess(), state.serializeNBT(helper.getLevel().registryAccess()));
-        helper.assertValueEqual(restored.supplies.getStackInSlot(0).getCount(), 3, "legacy supplies survive save");
+        helper.assertValueEqual(AlchemySupplies.randomCount(restored), 3, "reagent storage survives save");
+        helper.assertValueEqual(restored.supplies.getStackInSlot(0).getCount(), 8, "base storage survives save");
         var recipe = AlchemySupplies.RECIPES.getFirst();
         helper.assertFalse(AlchemySupplies.synthesize(player, recipe), "no free synthesis");
-        player.getInventory().add(new ItemStack(GardenRegistry.VITAL_SAP.get(), 3));
+        player.getInventory().add(new ItemStack(Items.SLIME_BALL));
         player.getInventory().add(new ItemStack(Items.SUGAR));
         player.getInventory().add(new ItemStack(Items.LAPIS_LAZULI));
         helper.assertTrue(AlchemySupplies.synthesize(player, recipe), "ghast tear from overworld materials");
         helper.assertTrue(state.inventory.getStackInSlot(7).is(Items.GHAST_TEAR), "synthesis output");
         helper.assertFalse(AlchemySupplies.synthesize(player, recipe), "output cannot duplicate");
+        helper.succeed();
+    }
+    @GameTest(template = "alchemy_empty")
+    public static void oldSupplySlotsReturnWithoutLoss(GameTestHelper helper) {
+        var player = new FakePlayer(helper.getLevel(), new GameProfile(UUID.randomUUID(), "SupplyMigration"));
+        var state = new LavderData();
+        state.supplies.setStackInSlot(9, new ItemStack(Items.GHAST_TEAR, 5));
+        var restored = new LavderData();
+        restored.deserializeNBT(helper.getLevel().registryAccess(), state.serializeNBT(helper.getLevel().registryAccess()));
+        // Полный инвентарь не должен уничтожить запас из убранной ячейки.
+        for (int slot = 0; slot < player.getInventory().items.size(); slot++)
+            player.getInventory().items.set(slot, new ItemStack(Items.STONE, 64));
+        AlchemySupplies.tick(player, restored);
+        helper.assertValueEqual(restored.supplies.getStackInSlot(9).getCount(), 5, "old stock waits for space");
+        player.getInventory().items.set(0, ItemStack.EMPTY);
+        AlchemySupplies.tick(player, restored);
+        helper.assertTrue(restored.supplies.getStackInSlot(9).isEmpty(), "old slot emptied after return");
+        helper.assertTrue(player.getInventory().getItem(0).is(Items.GHAST_TEAR), "original item returned");
+        helper.assertValueEqual(player.getInventory().getItem(0).getCount(), 5, "original count returned");
+        var menu = new AlchemyMenu(1, player.getInventory(), restored);
+        helper.assertValueEqual(menu.slots.size(), 17 + 36, "five supply slots on server and client");
+        helper.succeed();
+    }
+
+    @GameTest(template = "alchemy_empty")
+    public static void recipeBookCraftsAndSerializes(GameTestHelper helper) {
+        var recipe = new AlchemyGuideRecipe(net.minecraft.world.item.crafting.CraftingBookCategory.MISC);
+        var input = net.minecraft.world.item.crafting.CraftingInput.of(2, 1,
+                List.of(new ItemStack(Items.BOOK), new ItemStack(Items.GLASS_BOTTLE)));
+        helper.assertTrue(recipe.matches(input, helper.getLevel()), "book and bottle craft guide");
+        var book = recipe.assemble(input, helper.getLevel().registryAccess());
+        var content = book.get(DataComponents.WRITTEN_BOOK_CONTENT);
+        helper.assertTrue(content != null && !content.pages().isEmpty(), "guide contains recipes");
+        helper.assertTrue(net.minecraft.world.item.component.WrittenBookContent.CODEC
+                .encodeStart(net.minecraft.nbt.NbtOps.INSTANCE, content).isSuccess(), "guide saves as valid book");
         helper.succeed();
     }
 }

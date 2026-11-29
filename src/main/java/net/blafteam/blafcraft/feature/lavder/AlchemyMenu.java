@@ -17,14 +17,14 @@ import net.neoforged.neoforge.items.ItemStackHandler;
 import net.neoforged.neoforge.items.SlotItemHandler;
 
 public final class AlchemyMenu extends AbstractContainerMenu {
-    private static final int PLAYER_FIRST_SLOT = 24; // 8 рабочих + 4 образца + 12 слотов снабжения.
+    private static final int PLAYER_FIRST_SLOT = 17; // 8 рабочих + 4 образца + 5 ячеек снабжения.
     private final Player owner;
     private final ItemStackHandler inventory;
     private final ItemStackHandler previews = new ItemStackHandler(4);
     private final ContainerData data;
 
     public AlchemyMenu(int id, Inventory playerInventory, FriendlyByteBuf buffer) {
-        this(id, playerInventory, new ItemStackHandler(8), new ItemStackHandler(12), new SimpleContainerData(5));
+        this(id, playerInventory, new ItemStackHandler(8), new ItemStackHandler(12), new SimpleContainerData(7));
     }
 
     public AlchemyMenu(int id, Inventory playerInventory, LavderData state) {
@@ -39,7 +39,8 @@ public final class AlchemyMenu extends AbstractContainerMenu {
                     case 2 -> state.fuel;
                     case 3 -> status;
                     case 4 -> synthesis;
-                    default -> 0;
+                    case 5 -> (LavderBalance.BASE_SUPPLY_TICKS - state.baseSupplyTicks + 19) / 20;
+                    default -> (LavderBalance.RANDOM_SUPPLY_TICKS - state.randomSupplyTicks + 19) / 20;
                 };
             }
             public void set(int index, int value) {
@@ -50,7 +51,7 @@ public final class AlchemyMenu extends AbstractContainerMenu {
                     default -> {}
                 }
             }
-            public int getCount() { return 5; }
+            public int getCount() { return 7; }
         });
     }
 
@@ -75,7 +76,7 @@ public final class AlchemyMenu extends AbstractContainerMenu {
                 public boolean isActive() { return brewing == (tab() == 0); }
             });
         }
-        for (int index = 0; index < supplies.getSlots(); index++) {
+        for (int index = 0; index < 5; index++) {
             int x = index < 2 ? 150 + index * 40 : 14 + (index - 2) % 5 * 24;
             int y = index < 2 ? 43 : 43 + (index - 2) / 5 * 42;
             addSlot(new SlotItemHandler(supplies, index, x, y) {
@@ -114,6 +115,8 @@ public final class AlchemyMenu extends AbstractContainerMenu {
     public int remaining() { return data.get(1); }
     public int fuel() { return data.get(2); }
     public int synthesisIndex() { return data.get(4); }
+    public int baseSupplySeconds() { return data.get(5); }
+    public int randomSupplySeconds() { return data.get(6); }
 
     public String status() {
         return switch (data.get(3)) {

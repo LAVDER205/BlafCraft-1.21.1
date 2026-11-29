@@ -202,22 +202,5 @@
   "key.blafcraft.ability_4": "Ability slot 4",
   "key.blafcraft.frigby_loadout": "Character menu",
   "key.blafcraft.social": "Friends and faction",
-  "key.blafcraft.duel": "Challenge to a duel / duel menu",
-  "block.blafcraft.crimson_crop": "Багряный гриб",
-  "item.blafcraft.crimson_seed": "Семя: багряный гриб",
-  "block.blafcraft.ember_crop": "Жароцвет",
-  "item.blafcraft.ember_seed": "Семя: жароцвет",
-  "block.blafcraft.slime_crop": "Слизистый гриб",
-  "item.blafcraft.slime_seed": "Семя: слизистый гриб",
-  "block.blafcraft.venom_crop": "Ядовитый паслён",
-  "item.blafcraft.venom_seed": "Семя: ядовитый паслён",
-  "block.blafcraft.silver_crop": "Серебролист",
-  "item.blafcraft.silver_seed": "Семя: серебролист",
-  "block.blafcraft.aquatic_crop": "Водная культура",
-  "item.blafcraft.aquatic_seed": "Семя: водная культура",
-  "item.blafcraft.alchemical_slime": "Алхимическая слизь",
-  "item.blafcraft.venom_extract": "Ядовитый экстракт",
-  "item.blafcraft.vital_sap": "Живительный сок",
-  "item.blafcraft.alchemy_fiber": "Алхимическое волокно",
-  "item.blafcraft.aquatic_extract": "Водный экстракт"
+  "key.blafcraft.duel": "Challenge to a duel / duel menu"
 }
